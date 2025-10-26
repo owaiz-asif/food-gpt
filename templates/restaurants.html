@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Restaurants - Food GPT Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* All your existing CSS remains the same */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --warning-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            --dark: #1a1a2e;
+            --dark-light: #16213e;
+            --dark-card: #0f172a;
+            --glass: rgba(255, 255, 255, 0.1);
+            --glass-strong: rgba(255, 255, 255, 0.15);
+            --text-primary: #ffffff;
+            --text-secondary: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent: #64ffda;
+            --border: rgba(255, 255, 255, 0.1);
+            --shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            --blur: blur(20px);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.2) 0%, transparent 50%);
+            z-index: -2;
+            animation: backgroundShift 20s ease-in-out infinite;
+        }
+
+        @keyframes backgroundShift {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            33% { transform: scale(1.1) rotate(1deg); }
+            66% { transform: scale(0.9) rotate(-1deg); }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .nav-bar {
+            background: var(--glass);
+            backdrop-filter: var(--blur);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            padding: 16px 24px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--accent);
+            background: rgba(100, 255, 218, 0.1);
+        }
+
+        .logout-btn {
+            background: var(--secondary-gradient);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .header {
+            background: var(--glass);
+            backdrop-filter: var(--blur);
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-lg);
+            padding: 32px;
+            margin-bottom: 32px;
+        }
+
+        .header h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 16px;
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .search-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 16px;
+            align-items: end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select {
+            background: var(--dark-card);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            color: var(--text-primary);
+            font-size: 15px;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(100, 255, 218, 0.1);
+        }
+
+        .search-btn {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 15px;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);
+            white-space: nowrap;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(102, 126, 234, 0.4);
+        }
+
+        .search-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results-section {
+            background: var(--glass);
+            backdrop-filter: var(--blur);
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-lg);
+            padding: 32px;
+            margin-bottom: 32px;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .results-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .results-summary {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .summary-item {
+            text-align: center;
+        }
+
+        .summary-item .number {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .summary-item .label {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .restaurant-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 24px;
+        }
+
+        .restaurant-card {
+            background: var(--dark-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 24px;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .restaurant-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+            box-shadow: 0 8px 32px rgba(100, 255, 218, 0.1);
+        }
+
+        .restaurant-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .restaurant-name {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .restaurant-cuisine {
+            color: var(--accent);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .restaurant-rating {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--success-gradient);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .restaurant-info {
+            margin-bottom: 16px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .info-item i {
+            color: var(--accent);
+            width: 16px;
+        }
+
+        .healthy-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(100, 255, 218, 0.2);
+            color: var(--accent);
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .menu-preview {
+            margin-bottom: 20px;
+        }
+
+        .menu-preview h4 {
+            color: var(--text-primary);
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .menu-item:last-child {
+            border-bottom: none;
+        }
+
+        .menu-item-info {
+            flex: 1;
+        }
+
+        .menu-item-name {
+            color: var(--text-primary);
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .menu-item-desc {
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .menu-item-details {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-align: right;
+        }
+
+        .menu-item-price {
+            color: var(--accent);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .menu-item-calories {
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .healthy-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+        }
+
+        .restaurant-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .action-btn.primary {
+            background: var(--primary-gradient);
+            color: white;
+        }
+
+        .action-btn.secondary {
+            background: var(--glass);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .action-btn.favorite {
+            background: var(--warning-gradient);
+            color: white;
+            padding: 4px 8px;
+            font-size: 12px;
+            min-width: auto;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .show-more-btn {
+            background: var(--accent);
+            color: var(--dark);
+            border: none;
+            padding: 16px 32px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 16px;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin: 32px auto;
+            box-shadow: 0 8px 32px rgba(100, 255, 218, 0.3);
+        }
+
+        .show-more-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(100, 255, 218, 0.4);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid var(--border);
+            border-top: 3px solid var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: var(--secondary-gradient);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .no-results i {
+            font-size: 48px;
+            color: var(--accent);
+            margin-bottom: 16px;
+        }
+
+        .supported-cities {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+            justify-content: center;
+        }
+
+        .city-tag {
+            background: var(--glass);
+            color: var(--accent);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .city-tag:hover {
+            background: var(--accent);
+            color: var(--dark);
+        }
+
+        /* Menu Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-content {
+            background: var(--dark-card);
+            margin: 5% auto;
+            padding: 0;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-header {
+            background: var(--glass);
+            padding: 24px;
+            border-bottom: 1px solid var(--border);
+            border-radius: 20px 20px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .close {
+            color: var(--text-muted);
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .close:hover {
+            color: var(--accent);
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .menu-category {
+            margin-bottom: 32px;
+        }
+
+        .category-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .menu-item-full {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .menu-item-full:last-child {
+            border-bottom: none;
+        }
+
+        .menu-item-content {
+            flex: 1;
+        }
+
+        .menu-item-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .menu-item-description {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .nutrition-info {
+            display: flex;
+            gap: 16px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .menu-item-price-full {
+            color: var(--accent);
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .menu-summary {
+            background: var(--glass);
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 16px;
+            text-align: center;
+        }
+
+        .summary-stat {
+            color: var(--text-secondary);
+        }
+
+        .summary-stat .value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--accent);
+            display: block;
+        }
+
+        .summary-stat .label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Notification styles */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            z-index: 10000;
+            font-weight: 600;
+            font-size: 14px;
+            max-width: 300px;
+            transform: translateX(120%);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.success {
+            background: var(--success-gradient);
+            color: white;
+        }
+
+        .notification.error {
+            background: var(--secondary-gradient);
+            color: white;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .search-form {
+                grid-template-columns: 1fr;
+            }
+
+            .restaurant-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .results-summary {
+                justify-content: center;
+            }
+
+            .restaurant-actions {
+                flex-direction: column;
+            }
+
+            .action-btn {
+                min-width: auto;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 2% auto;
+                max-height: 90vh;
+            }
+
+            .nutrition-info {
+                flex-direction: column;
+                gap: 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav-bar">
+            <div class="nav-links">
+                <a href="/landing" class="nav-link">🏠 Home</a>
+                <a href="/ask_gpt" class="nav-link">💬 Chat</a>
+                <a href="/find_restaurants" class="nav-link active">🍽️ Restaurants</a>
+                <a href="/dashboard" class="nav-link">📊 Dashboard</a>
+            </div>
+            <a href="/logout" class="logout-btn">Logout</a>
+        </nav>
+
+        <div class="header">
+            <h1>🍽️ Find Healthy Restaurants</h1>
+            <p>Discover restaurants with nutritious food options and detailed menu information</p>
+            
+            <form class="search-form" onsubmit="searchRestaurants(event)">
+                <div class="form-group">
+                    <label for="location">Location</label>
+                    <input type="text" id="location" placeholder="Enter city name (e.g., Mumbai, Delhi)" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="cuisine">Cuisine Type (Optional)</label>
+                    <select id="cuisine">
+                        <option value="">All Cuisines</option>
+                        <option value="indian">Indian</option>
+                        <option value="south indian">South Indian</option>
+                        <option value="north indian">North Indian</option>
+                        <option value="gujarati">Gujarati</option>
+                        <option value="maharashtrian">Maharashtrian</option>
+                        <option value="chinese">Chinese</option>
+                        <option value="continental">Continental</option>
+                        <option value="multi-cuisine">Multi-Cuisine</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="search-btn" id="searchBtn">
+                    <i class="fas fa-search"></i>
+                    Search
+                </button>
+            </form>
+        </div>
+
+        <div class="results-section" id="resultsSection" style="display: none;">
+            <div class="results-header">
+                <h2 class="results-title" id="resultsTitle">Search Results</h2>
+                <div class="results-summary" id="resultsSummary">
+                    <!-- Summary will be populated by JavaScript -->
+                </div>
+            </div>
+            
+            <div class="restaurant-grid" id="restaurantGrid">
+                <!-- Restaurant cards will be populated by JavaScript -->
+            </div>
+            
+            <button class="show-more-btn" id="showMoreBtn" style="display: none;" onclick="loadMoreRestaurants()">
+                <i class="fas fa-plus-circle"></i>
+                Show More Restaurants
+            </button>
+        </div>
+
+        <div class="loading" id="loadingSection" style="display: none;">
+            <div class="loading-spinner"></div>
+            <p>Searching for restaurants with accurate distance calculation...</p>
+        </div>
+    </div>
+
+    <!-- Menu Modal -->
+    <div id="menuModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">Restaurant Menu</h2>
+                <span class="close" onclick="closeMenuModal()">&times;</span>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Menu content will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentRestaurants = [];
+        let displayedCount = 0;
+        let currentSearchData = null;
+
+        async function searchRestaurants(event) {
+            event.preventDefault();
+            
+            const location = document.getElementById('location').value.trim();
+            const cuisine = document.getElementById('cuisine').value;
+            const searchBtn = document.getElementById('searchBtn');
+            const loadingSection = document.getElementById('loadingSection');
+            const resultsSection = document.getElementById('resultsSection');
+            
+            if (!location) {
+                alert('Please enter a location');
+                return;
+            }
+            
+            // Show loading state
+            searchBtn.disabled = true;
+            searchBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Searching...';
+            loadingSection.style.display = 'block';
+            resultsSection.style.display = 'none';
+            
+            // Reset counters
+            currentRestaurants = [];
+            displayedCount = 0;
+            
+            try {
+                console.log('Searching for restaurants:', { location, cuisine });
+                
+                const response = await fetch('/search_restaurants', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        location: location,
+                        cuisine_type: cuisine
+                    })
+                });
+                
+                const data = await response.json();
+                console.log('Search response:', data);
+                
+                currentSearchData = data;
+                
+                if (data.restaurants && data.restaurants.length > 0) {
+                    currentRestaurants = data.restaurants;
+                    displayResults(data, true);
+                } else {
+                    displayNoResults(data);
+                }
+                
+            } catch (error) {
+                console.error('Search error:', error);
+                displayError('Failed to search restaurants. Please try again.');
+            } finally {
+                // Reset button state
+                searchBtn.disabled = false;
+                searchBtn.innerHTML = '<i class="fas fa-search"></i> Search';
+                loadingSection.style.display = 'none';
+            }
+        }
+
+        function displayResults(data, isNewSearch = false) {
+            const resultsSection = document.getElementById('resultsSection');
+            const resultsTitle = document.getElementById('resultsTitle');
+            const resultsSummary = document.getElementById('resultsSummary');
+            const restaurantGrid = document.getElementById('restaurantGrid');
+            const showMoreBtn = document.getElementById('showMoreBtn');
+            
+            if (isNewSearch) {
+                displayedCount = 0;
+                restaurantGrid.innerHTML = '';
+                
+                // Update title and summary
+                resultsTitle.textContent = `Found ${data.total_found} restaurants in ${data.location_searched}`;
+                
+                const avgRating = data.restaurants.reduce((sum, r) => sum + r.rating, 0) / data.restaurants.length;
+                const healthyCount = data.restaurants.reduce((count, r) => {
+                    const healthyDishes = r.top_nutritional_dishes?.filter(d => d.is_healthy).length || 0;
+                    return count + (healthyDishes > 0 ? 1 : 0);
+                }, 0);
+                const totalMenuItems = data.restaurants.reduce((sum, r) => sum + (r.top_nutritional_dishes?.length || 0), 0);
+                
+                resultsSummary.innerHTML = `
+                    <div class="summary-item">
+                        <div class="number">${data.total_found}</div>
+                        <div class="label">Restaurants</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="number">${avgRating.toFixed(1)}</div>
+                        <div class="label">Avg Rating</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="number">${Math.round((healthyCount/data.total_found)*100)}%</div>
+                        <div class="label">Healthy Options</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="number">${totalMenuItems}</div>
+                        <div class="label">Menu Items</div>
+                    </div>
+                `;
+            }
+            
+            // Display first 20 restaurants or next batch
+            const batchSize = 20;
+            const startIndex = displayedCount;
+            const endIndex = Math.min(startIndex + batchSize, currentRestaurants.length);
+            
+            for (let i = startIndex; i < endIndex; i++) {
+                const restaurantCard = createRestaurantCard(currentRestaurants[i]);
+                restaurantGrid.appendChild(restaurantCard);
+            }
+            
+            displayedCount = endIndex;
+            
+            // Show/hide "Show More" button
+            if (displayedCount < currentRestaurants.length) {
+                showMoreBtn.style.display = 'block';
+                showMoreBtn.innerHTML = `<i class="fas fa-plus-circle"></i> Show More Restaurants (${currentRestaurants.length - displayedCount} remaining)`;
+            } else {
+                showMoreBtn.style.display = 'none';
+            }
+            
+            resultsSection.style.display = 'block';
+            
+            // Setup favorite buttons after adding new content
+            setupFavoriteButtons();
+        }
+
+        function loadMoreRestaurants() {
+            if (currentSearchData && displayedCount < currentRestaurants.length) {
+                displayResults(currentSearchData, false);
+            }
+        }
+        
+        function createRestaurantCard(restaurant) {
+            const card = document.createElement('div');
+            card.className = 'restaurant-card';
+            
+            // Create menu preview
+            let menuPreview = '';
+            if (restaurant.top_nutritional_dishes && restaurant.top_nutritional_dishes.length > 0) {
+                const healthyCount = restaurant.top_nutritional_dishes.filter(d => d.is_healthy).length;
+                const healthyPercentage = Math.round((healthyCount / restaurant.top_nutritional_dishes.length) * 100);
+                
+                menuPreview = `
+                    ${healthyPercentage > 0 ? `
+                        <div class="healthy-badge">
+                            <i class="fas fa-leaf"></i>
+                            ${healthyPercentage}% Healthy Options
+                        </div>
+                    ` : ''}
+                    <div class="menu-preview">
+                        <h4>Top Nutritional Dishes</h4>
+                        ${restaurant.top_nutritional_dishes.slice(0, 3).map(item => `
+                            <div class="menu-item">
+                                <div class="menu-item-info">
+                                    <div class="menu-item-name">${item.name}</div>
+                                    <div class="menu-item-desc">${item.description || ''}</div>
+                                </div>
+                                <div class="menu-item-details">
+                                    <div class="menu-item-price">${item.price}</div>
+                                    <div class="menu-item-calories">${item.calories} cal</div>
+                                    ${item.is_healthy ? '<div class="healthy-indicator"></div>' : ''}
+                                    <button class="action-btn favorite add-to-favorites" 
+                                            data-dish-name="${item.name}"
+                                            data-restaurant-name="${restaurant.name}"
+                                            data-restaurant-location="${restaurant.address}"
+                                            data-calories="${item.calories}"
+                                            data-carbs="${item.carbs || 'N/A'}"
+                                            data-protein="${item.protein || 'N/A'}"
+                                            data-fat="${item.fat || 'N/A'}"
+                                            data-price="${item.price}">
+                                        <i class="fas fa-heart"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+            
+            card.innerHTML = `
+                <div class="restaurant-header">
+                    <div>
+                        <div class="restaurant-name">${restaurant.name}</div>
+                        <div class="restaurant-cuisine">${restaurant.cuisine_type}</div>
+                    </div>
+                    <div class="restaurant-rating">
+                        <i class="fas fa-star"></i>
+                        ${restaurant.rating}
+                    </div>
+                </div>
+                
+                <div class="restaurant-info">
+                    <div class="info-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>${restaurant.address}</span>
+                    </div>
+                    ${restaurant.phone && restaurant.phone !== 'Phone not available' ? `
+                        <div class="info-item">
+                            <i class="fas fa-phone"></i>
+                            <span>${restaurant.phone}</span>
+                        </div>
+                    ` : ''}
+                    <div class="info-item">
+                        <i class="fas fa-rupee-sign"></i>
+                        <span>${restaurant.price_level}</span>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-route"></i>
+                        <span>${restaurant.distance_display}</span>
+                    </div>
+                </div>
+                
+                ${menuPreview}
+                
+                <div class="restaurant-actions">
+                    <button class="action-btn primary" onclick="openMenuModal('${restaurant.id}')">
+                        <i class="fas fa-utensils"></i>
+                        View Full Menu
+                    </button>
+                    <button class="action-btn secondary" onclick="openGoogleMaps(${restaurant.latitude}, ${restaurant.longitude})">
+                        <i class="fas fa-directions"></i>
+                        Directions
+                    </button>
+                </div>
+            `;
+            
+            return card;
+        }
+
+        async function openMenuModal(restaurantId) {
+            const modal = document.getElementById('menuModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalBody = document.getElementById('modalBody');
+            
+            modalTitle.textContent = 'Loading Menu...';
+            modalBody.innerHTML = '<div class="loading"><div class="loading-spinner"></div><p>Loading menu...</p></div>';
+            modal.style.display = 'block';
+            
+            try {
+                const response = await fetch(`/api/restaurant/${restaurantId}/menu`);
+                const data = await response.json();
+                
+                if (data.restaurant && data.menu) {
+                    modalTitle.textContent = `${data.restaurant.name} - Menu`;
+                    
+                    let menuHTML = `
+                        <div class="menu-summary">
+                            <div class="summary-stat">
+                                <span class="value">${data.menu_summary.total_items}</span>
+                                <span class="label">Total Items</span>
+                            </div>
+                            <div class="summary-stat">
+                                <span class="value">${data.menu_summary.healthy_items}</span>
+                                <span class="label">Healthy Options</span>
+                            </div>
+                            <div class="summary-stat">
+                                <span class="value">${data.menu_summary.average_calories}</span>
+                                <span class="label">Avg Calories</span>
+                            </div>
+                            <div class="summary-stat">
+                                <span class="value">${data.menu_summary.healthy_percentage}%</span>
+                                <span class="label">Healthy %</span>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // Display menu categories
+                    Object.keys(data.menu).forEach(category => {
+                        menuHTML += `
+                            <div class="menu-category">
+                                <h3 class="category-title">${category}</h3>
+                                ${data.menu[category].map(item => `
+                                    <div class="menu-item-full">
+                                        <div class="menu-item-content">
+                                            <div class="menu-item-title">${item.name}</div>
+                                            <div class="menu-item-description">${item.description}</div>
+                                            <div class="nutrition-info">
+                                                <span>🔥 ${item.calories} cal</span>
+                                                <span>🥩 ${item.protein}g protein</span>
+                                                <span>🍞 ${item.carbs}g carbs</span>
+                                                <span>🥑 ${item.fat}g fat</span>
+                                                ${item.is_healthy ? '<span style="color: var(--accent);">✅ Healthy</span>' : ''}
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="menu-item-price-full">${item.price}</div>
+                                            <button class="action-btn favorite add-to-favorites"
+                                                    data-dish-name="${item.name}"
+                                                    data-restaurant-name="${data.restaurant.name}"
+                                                    data-restaurant-location="${data.restaurant.address}"
+                                                    data-calories="${item.calories}"
+                                                    data-carbs="${item.carbs || 'N/A'}"
+                                                    data-protein="${item.protein || 'N/A'}"
+                                                    data-fat="${item.fat || 'N/A'}"
+                                                    data-price="${item.price}">
+                                                <i class="fas fa-heart"></i> Add
+                                            </button>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `;
+                    });
+                    
+                    modalBody.innerHTML = menuHTML;
+                    
+                    // Setup favorite buttons after content is loaded
+                    setupFavoriteButtons();
+                } else {
+                    modalBody.innerHTML = '<div class="error-message">Failed to load menu. Please try again.</div>';
+                }
+                
+            } catch (error) {
+                console.error('Menu fetch error:', error);
+                modalBody.innerHTML = '<div class="error-message">Failed to load menu. Please try again.</div>';
+            }
+        }
+        
+        function closeMenuModal() {
+            document.getElementById('menuModal').style.display = 'none';
+        }
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('menuModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+        
+        function displayNoResults(data) {
+            const resultsSection = document.getElementById('resultsSection');
+            const restaurantGrid = document.getElementById('restaurantGrid');
+            const resultsTitle = document.getElementById('resultsTitle');
+            const resultsSummary = document.getElementById('resultsSummary');
+            const showMoreBtn = document.getElementById('showMoreBtn');
+            
+            resultsTitle.textContent = 'No Restaurants Found';
+            resultsSummary.innerHTML = '';
+            showMoreBtn.style.display = 'none';
+            
+            restaurantGrid.innerHTML = `
+                <div class="no-results">
+                    <i class="fas fa-search"></i>
+                    <h3>No restaurants found</h3>
+                    <p>${data.error || 'Try searching for a different location or cuisine type.'}</p>
+                    <p style="margin-top: 20px;">Try searching in these cities:</p>
+                    <div class="supported-cities">
+                        <span class="city-tag" onclick="searchCity('Mumbai')">Mumbai</span>
+                        <span class="city-tag" onclick="searchCity('Delhi')">Delhi</span>
+                        <span class="city-tag" onclick="searchCity('Bangalore')">Bangalore</span>
+                        <span class="city-tag" onclick="searchCity('Chennai')">Chennai</span>
+                        <span class="city-tag" onclick="searchCity('Pune')">Pune</span>
+                        <span class="city-tag" onclick="searchCity('Hyderabad')">Hyderabad</span>
+                        <span class="city-tag" onclick="searchCity('Kolkata')">Kolkata</span>
+                        <span class="city-tag" onclick="searchCity('Ahmedabad')">Ahmedabad</span>
+                    </div>
+                </div>
+            `;
+            
+            resultsSection.style.display = 'block';
+        }
+        
+        function displayError(message) {
+            const resultsSection = document.getElementById('resultsSection');
+            const restaurantGrid = document.getElementById('restaurantGrid');
+            const resultsTitle = document.getElementById('resultsTitle');
+            const resultsSummary = document.getElementById('resultsSummary');
+            const showMoreBtn = document.getElementById('showMoreBtn');
+            
+            resultsTitle.textContent = 'Search Error';
+            resultsSummary.innerHTML = '';
+            showMoreBtn.style.display = 'none';
+            
+            restaurantGrid.innerHTML = `
+                <div class="error-message">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <p>${message}</p>
+                </div>
+            `;
+            
+            resultsSection.style.display = 'block';
+        }
+        
+        function searchCity(city) {
+            document.getElementById('location').value = city;
+            document.getElementById('cuisine').value = '';
+            searchRestaurants(new Event('submit'));
+        }
+        
+        function setupFavoriteButtons() {
+            // Remove existing event listeners to prevent duplicates
+            const existingButtons = document.querySelectorAll('.add-to-favorites');
+            existingButtons.forEach(button => {
+                button.removeEventListener('click', handleFavoriteClick);
+            });
+            
+            // Add event listeners to all favorite buttons
+            const favoriteButtons = document.querySelectorAll('.add-to-favorites');
+            favoriteButtons.forEach(button => {
+                button.addEventListener('click', handleFavoriteClick);
+            });
+        }
+        
+        function handleFavoriteClick(event) {
+            event.preventDefault();
+            const button = event.currentTarget;
+            
+            // Get dish data from data attributes
+            const dishData = {
+                title: button.getAttribute('data-dish-name'),
+                restaurant_name: button.getAttribute('data-restaurant-name'),
+                restaurant_location: button.getAttribute('data-restaurant-location'),
+                calories: button.getAttribute('data-calories'),
+                carbs: button.getAttribute('data-carbs'),
+                protein: button.getAttribute('data-protein'),
+                fat: button.getAttribute('data-fat'),
+                price: button.getAttribute('data-price')
+            };
+            
+            console.log('Adding to favorites:', dishData);
+            addToFavorites(dishData, button);
+        }
+        
+        async function addToFavorites(dishData, button) {
+            try {
+                // Show loading state
+                const originalText = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                button.disabled = true;
+                
+                const response = await fetch('/api/favorites', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(dishData)
+                });
+                
+                const data = await response.json();
+                console.log('Server response:', data);
+                
+                if (data.success) {
+                    // Show success notification
+                    showNotification('success', data.message);
+                    
+                    // Update button state
+                    button.innerHTML = '<i class="fas fa-check"></i>';
+                    button.style.background = 'var(--success-gradient)';
+                    button.disabled = true;
+                } else {
+                    throw new Error(data.message || 'Failed to add to favorites');
+                }
+                
+            } catch (error) {
+                console.error('Add to favorites error:', error);
+                showNotification('error', error.message || 'Failed to add to favorites');
+                
+                // Reset button
+                button.innerHTML = originalText;
+                button.disabled = false;
+            }
+        }
+        
+        function showNotification(type, message) {
+            // Remove existing notifications
+            const existingNotifications = document.querySelectorAll('.notification');
+            existingNotifications.forEach(notification => {
+                notification.remove();
+            });
+            
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                ${message}
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Animate in
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 100);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    if (document.body.contains(notification)) {
+                        document.body.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+        
+        function openGoogleMaps(lat, lng) {
+            const url = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+            window.open(url, '_blank');
+        }
+
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            setupFavoriteButtons();
+            console.log('Favorites handler initialized');
+        });
+    </script>
+</body>
+</html>

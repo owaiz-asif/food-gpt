@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test</title>
+</head>
+<body>
+    <h1>Testing Food GPT</h1>
+    <div id="result"></div>
+    
+    <script>
+        // Test if the API is working
+        fetch('http://localhost:5000/api/status')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('result').innerHTML = 
+                    '<p>API Status: ' + data.message + '</p>';
+            })
+            .catch(error => {
+                document.getElementById('result').innerHTML = 
+                    '<p>Error: Could not connect to API</p>';
+            });
+    </script>
+</body>
+</html>

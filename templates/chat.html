@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food GPT Assistant - Enhanced</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --warning-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            --dark: #1a1a2e;
+            --dark-light: #16213e;
+            --dark-card: #0f172a;
+            --glass: rgba(255, 255, 255, 0.1);
+            --glass-strong: rgba(255, 255, 255, 0.15);
+            --text-primary: #ffffff;
+            --text-secondary: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent: #64ffda;
+            --border: rgba(255, 255, 255, 0.1);
+            --shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            --blur: blur(20px);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.2) 0%, transparent 50%);
+            z-index: -2;
+            animation: backgroundShift 20s ease-in-out infinite;
+        }
+
+        /* Floating particles */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle, rgba(100, 255, 218, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+            animation: particleFloat 30s linear infinite;
+        }
+
+        @keyframes backgroundShift {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            33% { transform: scale(1.1) rotate(1deg); }
+            66% { transform: scale(0.9) rotate(-1deg); }
+        }
+
+        @keyframes particleFloat {
+            0% { transform: translateY(0px) translateX(0px); }
+            33% { transform: translateY(-10px) translateX(10px); }
+            66% { transform: translateY(5px) translateX(-5px); }
+            100% { transform: translateY(0px) translateX(0px); }
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 1200px;
+            height: 90vh;
+            max-height: 800px;
+            background: var(--glass);
+            backdrop-filter: var(--blur);
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+        }
+
+        .chat-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(100, 255, 218, 0.5), transparent);
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .chat-header {
+            background: var(--glass-strong);
+            backdrop-filter: var(--blur);
+            padding: 24px 32px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .logo-container {
+            position: relative;
+            width: 48px;
+            height: 48px;
+            background: var(--primary-gradient);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);
+            animation: logoFloat 6s ease-in-out infinite;
+        }
+
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-5px) rotate(2deg); }
+        }
+
+        .logo-container i {
+            font-size: 24px;
+            color: white;
+        }
+
+        .header-title h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        /* FIXED DROPDOWN STYLES */
+        .diet-selector {
+            position: relative;
+            min-width: 180px;
+            z-index: 9999;
+        }
+
+        .diet-selector .custom-select {
+            position: relative;
+            background: rgba(30, 41, 59, 0.95);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 40px 12px 16px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 44px;
+            user-select: none;
+            backdrop-filter: blur(20px);
+            z-index: 10000;
+        }
+
+        .diet-selector .custom-select:hover {
+            border-color: var(--accent);
+            background: rgba(30, 41, 59, 1);
+            box-shadow: 0 0 20px rgba(100, 255, 218, 0.2);
+        }
+
+        .diet-selector .custom-select.active {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(100, 255, 218, 0.1);
+            background: rgba(30, 41, 59, 1);
+        }
+
+        .diet-selector .select-value {
+            color: var(--text-primary);
+            font-weight: 500;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .diet-selector .select-value i {
+            color: var(--accent);
+            font-size: 14px;
+        }
+
+        .diet-selector .select-arrow {
+            color: var(--text-primary);
+            transition: transform 0.3s ease;
+            font-size: 12px;
+            pointer-events: none;
+        }
+
+        .diet-selector .custom-select.active .select-arrow {
+            transform: rotate(180deg);
+        }
+
+        .diet-selector .dropdown-options {
+            position: fixed;
+            background: rgba(30, 41, 59, 0.98);
+            border: 2px solid rgba(100, 255, 218, 0.3);
+            border-radius: 12px;
+            margin-top: 8px;
+            box-shadow: 
+                0 25px 50px -12px rgba(0, 0, 0, 0.5),
+                0 0 0 1px rgba(100, 255, 218, 0.1),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+            z-index: 99999;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px) scale(0.95);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+            max-height: 300px;
+            overflow-y: auto;
+            backdrop-filter: blur(20px);
+            width: auto;
+            min-width: 180px;
+        }
+
+        .diet-selector .dropdown-options.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+
+        .diet-selector .dropdown-option {
+            padding: 14px 16px;
+            color: #ffffff;
+            font-weight: 500;
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+            border-bottom: 1px solid rgba(100, 255, 218, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            user-select: none;
+            position: relative;
+        }
+
+        .diet-selector .dropdown-option:last-child {
+            border-bottom: none;
+        }
+
+        .diet-selector .dropdown-option:hover {
+            background: rgba(100, 255, 218, 0.15);
+            color: var(--accent);
+            transform: translateX(4px);
+        }
+
+        .diet-selector .dropdown-option.selected {
+            background: rgba(100, 255, 218, 0.25);
+            color: var(--accent);
+        }
+
+        .diet-selector .dropdown-option.selected::after {
+            content: '✓';
+            position: absolute;
+            right: 16px;
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .diet-selector .dropdown-option i {
+            color: var(--accent);
+            font-size: 14px;
+            width: 20px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .diet-selector .dropdown-options::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .diet-selector .dropdown-options::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .diet-selector .dropdown-options::-webkit-scrollbar-thumb {
+            background: rgba(100, 255, 218, 0.3);
+            border-radius: 2px;
+        }
+
+        .diet-selector .dropdown-options::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 255, 218, 0.5);
+        }
+
+        .nav-btn {
+            background: var(--glass);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            padding: 12px 20px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: var(--transition);
+            backdrop-filter: var(--blur);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .nav-btn:hover {
+            background: var(--glass-strong);
+            border-color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .nav-btn.primary {
+            background: var(--primary-gradient);
+            border-color: transparent;
+        }
+
+        .nav-btn.danger {
+            background: var(--secondary-gradient);
+            border-color: transparent;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 32px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            background: var(--dark-card);
+            position: relative;
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: var(--glass-strong);
+            border-radius: 10px;
+        }
+
+        .message {
+            display: flex;
+            flex-direction: column;
+            animation: messageSlide 0.5s var(--bounce);
+            max-width: 100%;
+        }
+
+        @keyframes messageSlide {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .message.user {
+            align-items: flex-end;
+        }
+
+        .message.assistant {
+            align-items: flex-start;
+        }
+
+        .message-content {
+            max-width: 85%;
+            padding: 20px 24px;
+            border-radius: 20px;
+            line-height: 1.6;
+            font-size: 15px;
+            position: relative;
+            word-wrap: break-word;
+            backdrop-filter: var(--blur);
+            transition: var(--transition);
+        }
+
+        .message.user .message-content {
+            background: var(--primary-gradient);
+            color: white;
+            border-bottom-right-radius: 8px;
+            box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);
+        }
+
+        .message.assistant .message-content {
+            background: var(--glass);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 8px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .message-content:hover {
+            transform: translateY(-2px);
+        }
+
+        .message-time {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 8px;
+            opacity: 0.8;
+        }
+
+        .message-content h2, .message-content h3 {
+            color: var(--accent);
+            margin: 16px 0 8px 0;
+            font-weight: 600;
+        }
+
+        .message-content strong {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .favorite-btn {
+            background: var(--secondary-gradient);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 12px;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            align-self: flex-start;
+            box-shadow: 0 4px 15px rgba(245, 87, 108, 0.3);
+        }
+
+        .favorite-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(245, 87, 108, 0.4);
+        }
+
+        .chat-input {
+            padding: 32px;
+            background: var(--glass);
+            backdrop-filter: var(--blur);
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 16px;
+            align-items: flex-end;
+        }
+
+        .input-container {
+            flex: 1;
+            position: relative;
+        }
+
+        .chat-input input {
+            width: 100%;
+            padding: 18px 24px;
+            background: var(--dark-card);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            color: var(--text-primary);
+            font-size: 15px;
+            font-weight: 400;
+            outline: none;
+            transition: var(--transition);
+            backdrop-filter: var(--blur);
+        }
+
+        .chat-input input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(100, 255, 218, 0.1);
+        }
+
+        .chat-input input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .send-btn {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 18px 28px;
+            border-radius: 16px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 15px;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);
+            white-space: nowrap;
+        }
+
+        .send-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(102, 126, 234, 0.4);
+        }
+
+        .send-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 20px 24px;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            border-bottom-left-radius: 8px;
+            max-width: 85%;
+            backdrop-filter: var(--blur);
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dots span {
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: typingDots 1.4s infinite;
+        }
+
+        .typing-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typingDots {
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.5;
+            }
+            30% {
+                transform: translateY(-10px);
+                opacity: 1;
+            }
+        }
+
+        .typing-text {
+            color: var(--text-muted);
+            font-size: 14px;
+            font-style: italic;
+        }
+
+        .notification {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            padding: 20px 28px;
+            background: var(--success-gradient);
+            color: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(79, 172, 254, 0.3);
+            z-index: 10000;
+            transform: translateX(120%);
+            transition: transform 0.4s var(--bounce);
+            backdrop-filter: var(--blur);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+            max-width: 400px;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.error {
+            background: var(--secondary-gradient);
+        }
+
+        .welcome-message {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 32px;
+            backdrop-filter: var(--blur);
+            text-align: center;
+        }
+
+        .welcome-message h3 {
+            color: var(--accent);
+            font-size: 20px;
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        .feature-card {
+            background: var(--dark-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: left;
+            transition: var(--transition);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+            box-shadow: 0 8px 32px rgba(100, 255, 218, 0.1);
+        }
+
+        .feature-card i {
+            font-size: 24px;
+            color: var(--accent);
+            margin-bottom: 12px;
+        }
+
+        .feature-card h4 {
+            color: var(--text-primary);
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .feature-card p {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* Camera button styles */
+        .camera-btn {
+            background: var(--glass);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            padding: 18px 20px;
+            border-radius: 16px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 15px;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            white-space: nowrap;
+        }
+
+        .camera-btn:hover {
+            background: var(--glass-strong);
+            border-color: var(--accent);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(100, 255, 218, 0.2);
+        }
+
+        .camera-btn:active {
+            transform: translateY(-1px);
+        }
+
+        /* Image modal styles */
+        .image-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 100000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .image-modal-content {
+            background: var(--dark-card);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+        }
+
+        .image-modal-content h3 {
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        .image-modal-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .image-modal-buttons button {
+            background: var(--glass);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            padding: 12px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .image-modal-buttons button:hover {
+            background: var(--glass-strong);
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .image-modal-buttons button.primary {
+            background: var(--primary-gradient);
+            border-color: transparent;
+        }
+
+        .image-modal-buttons button.danger {
+            background: var(--secondary-gradient);
+            border-color: transparent;
+        }
+
+        /* Image message styles */
+        .message-image {
+            max-width: 300px;
+            max-height: 300px;
+            border-radius: 12px;
+            margin-top: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .chat-container {
+                height: 95vh;
+                border-radius: 20px;
+            }
+            
+            .chat-header {
+                padding: 20px;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+            
+            .header-actions {
+                width: 100%;
+                justify-content: space-between;
+                flex-wrap: wrap;
+            }
+            
+            .chat-messages {
+                padding: 20px;
+                gap: 20px;
+            }
+            
+            .message-content {
+                max-width: 95%;
+                padding: 16px 20px;
+                font-size: 14px;
+            }
+            
+            .chat-input {
+                padding: 20px;
+                flex-direction: column;
+                gap: 12px;
+            }
+            
+            .send-btn, .camera-btn {
+                align-self: stretch;
+                justify-content: center;
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .notification {
+                top: 16px;
+                right: 16px;
+                left: 16px;
+                transform: translateY(-120%);
+                max-width: none;
+            }
+            
+            .notification.show {
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header-title h1 {
+                font-size: 24px;
+            }
+            
+            .logo-container {
+                width: 40px;
+                height: 40px;
+            }
+            
+            .logo-container i {
+                font-size: 20px;
+            }
+            
+            .diet-selector {
+                min-width: 140px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <div class="header-title">
+                <div class="logo-container">
+                    <i class="fas fa-utensils"></i>
+                </div>
+                <h1>Food GPT Assistant</h1>
+            </div>
+            <div class="header-actions">
+                <div class="diet-selector">
+                    <div class="custom-select" id="customSelect">
+                        <span class="select-value">
+                            <i class="fas fa-utensils"></i>
+                            <span id="selected-text">Any Diet</span>
+                        </span>
+                        <i class="fas fa-chevron-down select-arrow"></i>
+                    </div>
+                    <div class="dropdown-options" id="dropdownOptions">
+                        <div class="dropdown-option selected" data-value="any">
+                            <i class="fas fa-utensils"></i>
+                            <span>Any Diet</span>
+                        </div>
+                        <div class="dropdown-option" data-value="vegetarian">
+                            <i class="fas fa-leaf"></i>
+                            <span>Vegetarian</span>
+                        </div>
+                        <div class="dropdown-option" data-value="vegan">
+                            <i class="fas fa-seedling"></i>
+                            <span>Vegan</span>
+                        </div>
+                        <div class="dropdown-option" data-value="keto">
+                            <i class="fas fa-drumstick-bite"></i>
+                            <span>Keto</span>
+                        </div>
+                        <div class="dropdown-option" data-value="paleo">
+                            <i class="fas fa-fish"></i>
+                            <span>Paleo</span>
+                        </div>
+                        <div class="dropdown-option" data-value="gluten-free">
+                            <i class="fas fa-wheat-awn-circle-exclamation"></i>
+                            <span>Gluten-Free</span>
+                        </div>
+                        <div class="dropdown-option" data-value="mediterranean">
+                            <i class="fas fa-plate-wheat"></i>
+                            <span>Mediterranean</span>
+                        </div>
+                        <div class="dropdown-option" data-value="low-carb">
+                            <i class="fas fa-bread-slice"></i>
+                            <span>Low Carb</span>
+                        </div>
+                    </div>
+                    <select id="diet" style="display: none;">
+                        <option value="any">Any Diet</option>
+                        <option value="vegetarian">Vegetarian</option>
+                        <option value="vegan">Vegan</option>
+                        <option value="keto">Keto</option>
+                        <option value="paleo">Paleo</option>
+                        <option value="gluten-free">Gluten-Free</option>
+                        <option value="mediterranean">Mediterranean</option>
+                        <option value="low-carb">Low Carb</option>
+                    </select>
+                </div>
+                <a href="/find_restaurants" class="nav-btn">
+                    <i class="fas fa-map-marker-alt"></i>
+                    Restaurants
+                </a>
+                <a href="/dashboard" class="nav-btn primary">
+                    <i class="fas fa-chart-line"></i>
+                    Dashboard
+                </a>
+                <a href="/logout" class="nav-btn danger">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </a>
+            </div>
+        </div>
+        
+        <div class="chat-messages" id="chatMessages">
+            <div class="message assistant">
+                <div class="welcome-message">
+                    <h3>Welcome to Food GPT Assistant!</h3>
+                    <p>Your AI-powered nutrition and culinary companion. I'm here to help you discover amazing recipes, understand nutrition, and make healthier food choices.</p>
+                    
+                    <div class="features-grid">
+                        <div class="feature-card">
+                            <i class="fas fa-utensils"></i>
+                            <h4>Personalized Recipes</h4>
+                            <p>Get detailed recipes with complete nutritional information tailored to your dietary preferences</p>
+                        </div>
+                        <div class="feature-card">
+                            <i class="fas fa-leaf"></i>
+                            <h4>Health Benefits</h4>
+                            <p>Learn about ingredients, their nutritional value, and health benefits for informed choices</p>
+                        </div>
+                        <div class="feature-card">
+                            <i class="fas fa-calculator"></i>
+                            <h4>Calorie Tracking</h4>
+                            <p>Detailed macro and micronutrient breakdowns to help you reach your health goals</p>
+                        </div>
+                        <div class="feature-card">
+                            <i class="fas fa-lightbulb"></i>
+                            <h4>Expert Tips</h4>
+                            <p>Professional cooking techniques, food safety tips, and culinary secrets</p>
+                        </div>
+                        <div class="feature-card">
+                            <i class="fas fa-heart"></i>
+                            <h4>Save Favorites</h4>
+                            <p>Bookmark your favorite recipes and track them in your personal dashboard</p>
+                        </div>
+                        <div class="feature-card">
+                            <i class="fas fa-globe"></i>
+                            <h4>Global Cuisine</h4>
+                            <p>Explore authentic recipes from around the world with cultural context</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="message-time">Just now</div>
+            </div>
+        </div>
+        
+        <div class="chat-input">
+            <div class="input-container">
+                <input type="text" id="messageInput" placeholder="Ask about recipes, nutrition, cooking tips, or dietary advice..." onkeypress="handleKeyPress(event)">
+            </div>
+
+            <!-- Hidden inputs for image upload and camera capture -->
+            <input type="file" id="imageInput" accept="image/*" style="display: none;" onchange="handleImageUpload(event)">
+            <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display: none;" onchange="handleImageUpload(event)">
+
+            <!-- Buttons -->
+            <button class="camera-btn" onclick="showImageOptions()" title="Upload or capture image">
+                <i class="fas fa-image"></i>
+            </button>
+            <button class="send-btn" onclick="sendMessage()">
+                <span>Send</span>
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Image Options Modal -->
+    <div class="image-modal" id="imageOptionModal">
+        <div class="image-modal-content">
+            <h3>Choose Image Source</h3>
+            <div class="image-modal-buttons">
+                <button class="primary" onclick="document.getElementById('imageInput').click()">
+                    <i class="fas fa-upload"></i> Upload from Device
+                </button>
+                <button class="primary" onclick="document.getElementById('cameraInput').click()">
+                    <i class="fas fa-camera"></i> Take Photo
+                </button>
+                <button class="danger" onclick="closeImageOptions()">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span></span>
+    </div>
+    
+    <script>
+        // FIXED DROPDOWN JAVASCRIPT
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM Content Loaded - Initializing fixed dropdown');
+            
+            const dietSelector = document.querySelector('.diet-selector');
+            const customSelect = document.getElementById('customSelect');
+            const selectValue = document.querySelector('#selected-text');
+            const selectArrow = document.querySelector('.select-arrow');
+            const dropdownOptions = document.getElementById('dropdownOptions');
+            const options = document.querySelectorAll('.dropdown-option');
+            const hiddenSelect = document.getElementById('diet');
+            
+            console.log('Elements found:', {
+                dietSelector: !!dietSelector,
+                customSelect: !!customSelect,
+                dropdownOptions: !!dropdownOptions,
+                optionsCount: options.length
+            });
+            
+            if (!customSelect || !dropdownOptions) {
+                console.error('Required elements not found!');
+                return;
+            }
+            
+            // Position dropdown function for fixed positioning
+            function positionDropdown() {
+                const rect = customSelect.getBoundingClientRect();
+                const viewportHeight = window.innerHeight;
+                const dropdownHeight = 300; // max-height of dropdown
+                
+                // Check if dropdown should open upwards or downwards
+                const spaceBelow = viewportHeight - rect.bottom;
+                const spaceAbove = rect.top;
+                
+                if (spaceBelow < dropdownHeight && spaceAbove > spaceBelow) {
+                    // Open upwards
+                    dropdownOptions.style.top = `${rect.top - 8}px`;
+                    dropdownOptions.style.transform = 'translateY(-100%)';
+                } else {
+                    // Open downwards (default)
+                    dropdownOptions.style.top = `${rect.bottom + 8}px`;
+                    dropdownOptions.style.transform = 'translateY(0)';
+                }
+                
+                dropdownOptions.style.left = `${rect.left}px`;
+                dropdownOptions.style.width = `${rect.width}px`;
+            }
+            
+            // Toggle dropdown function
+            function toggleDropdown(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                console.log('Toggle dropdown clicked');
+                
+                const isActive = customSelect.classList.contains('active');
+                const isShowing = dropdownOptions.classList.contains('show');
+                
+                console.log('Current state:', { isActive, isShowing });
+                
+                if (isActive || isShowing) {
+                    // Close dropdown
+                    customSelect.classList.remove('active');
+                    dropdownOptions.classList.remove('show');
+                    console.log('Dropdown closed');
+                } else {
+                    // Close any other open dropdowns first
+                    document.querySelectorAll('.dropdown-options.show').forEach(dropdown => {
+                        dropdown.classList.remove('show');
+                    });
+                    document.querySelectorAll('.custom-select.active').forEach(select => {
+                        select.classList.remove('active');
+                    });
+                    
+                    // Position the dropdown
+                    positionDropdown();
+                    
+                    // Open dropdown with a small delay to ensure positioning
+                    setTimeout(() => {
+                        customSelect.classList.add('active');
+                        dropdownOptions.classList.add('show');
+                        console.log('Dropdown opened');
+                    }, 10);
+                }
+            }
+            
+            // Add click event listener
+            customSelect.addEventListener('click', toggleDropdown);
+            
+            // Handle option selection
+            options.forEach((option, index) => {
+                option.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    console.log('Option clicked:', index, this.getAttribute('data-value'));
+                    
+                    const value = this.getAttribute('data-value');
+                    const text = this.querySelector('span').textContent.trim();
+                    const icon = this.querySelector('i').className;
+                    
+                    // Update selected value
+                    selectValue.innerHTML = `<i class="${icon}"></i><span>${text}</span>`;
+                    
+                    // Update hidden input for form submission
+                    if (hiddenSelect) {
+                        hiddenSelect.value = value;
+                    }
+                    
+                    // Update selected state
+                    options.forEach(opt => opt.classList.remove('selected'));
+                    this.classList.add('selected');
+                    
+                    // Close dropdown
+                    customSelect.classList.remove('active');
+                    dropdownOptions.classList.remove('show');
+                    
+                    console.log('Option selected and dropdown closed');
+                    
+                    // Show feedback that selection was made
+                    showNotification('success', `Diet preference set to: ${text}`);
+                });
+            });
+            
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function(event) {
+                if (!dietSelector || !dietSelector.contains(event.target)) {
+                    customSelect.classList.remove('active');
+                    dropdownOptions.classList.remove('show');
+                }
+            });
+            
+            // Reposition dropdown on window resize
+            window.addEventListener('resize', function() {
+                if (dropdownOptions.classList.contains('show')) {
+                    positionDropdown();
+                }
+            });
+            
+            // Reposition dropdown on scroll
+            window.addEventListener('scroll', function() {
+                if (dropdownOptions.classList.contains('show')) {
+                    positionDropdown();
+                }
+            });
+            
+            // Handle escape key to close dropdown
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && dropdownOptions.classList.contains('show')) {
+                    customSelect.classList.remove('active');
+                    dropdownOptions.classList.remove('show');
+                }
+            });
+            
+            // Prevent dropdown from closing when clicking inside options
+            dropdownOptions.addEventListener('click', function(e) {
+                e.stopPropagation();
+            });
+            
+            // Auto-focus input on page load
+            const messageInput = document.getElementById('messageInput');
+            if (messageInput) {
+                messageInput.focus();
+            }
+            
+            console.log('Fixed dropdown initialization complete');
+        });
+        
+        // Chat functionality
+        function sendMessage() {
+            const messageInput = document.getElementById('messageInput');
+            const message = messageInput.value.trim();
+            const diet = document.getElementById('diet').value;
+            
+            if (message === '') {
+                return;
+            }
+            
+            // Add user message to chat
+            addMessage('user', message);
+            
+            // Clear input
+            messageInput.value = '';
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            // Make API call to your Flask backend
+            fetch('/api/chat', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    message: message,
+                    diet: diet,
+                    include_image: true  // Request an image with the response
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                removeTypingIndicator();
+                if (data.response) {
+                    // Check if the response includes an image URL
+                    const imageUrl = data.image_url || null;
+                    addMessage('assistant', data.response, true, imageUrl);
+                } else if (data.error) {
+                    addMessage('assistant', `I apologize, but I encountered an error: ${data.error}. Please try again.`);
+                }
+            })
+            .catch(error => {
+                removeTypingIndicator();
+                console.error('Error:', error);
+                addMessage('assistant', 'I apologize, but I encountered a connection error. Please check your internet connection and try again.');
+            });
+        }
+        
+        function addMessage(role, content, showFavoriteBtn = false, imageUrl = null) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${role}`;
+            
+            const messageContent = document.createElement('div');
+            messageContent.className = 'message-content';
+            
+            // Enhanced formatting for better display
+            let formattedContent = content
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/### (.*?)(\n|$)/g, '<h3>$1</h3>')
+                .replace(/## (.*?)(\n|$)/g, '<h2>$1</h2>')
+                .replace(/\n\n/g, '<br><br>')
+                .replace(/\n/g, '<br>');
+            
+            messageContent.innerHTML = formattedContent;
+            
+            // Add image if provided
+            if (imageUrl) {
+                const imageElement = document.createElement('img');
+                imageElement.src = imageUrl;
+                imageElement.alt = "Food image";
+                imageElement.className = 'message-image';
+                imageElement.style.maxWidth = '100%';
+                imageElement.style.borderRadius = '12px';
+                imageElement.style.marginTop = '12px';
+                messageContent.appendChild(imageElement);
+            }
+            
+            const messageTime = document.createElement('div');
+            messageTime.className = 'message-time';
+            messageTime.textContent = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            
+            messageDiv.appendChild(messageContent);
+            messageDiv.appendChild(messageTime);
+            
+            // Add favorite button for recipe responses
+            if (showFavoriteBtn && role === 'assistant' && 
+                (content.toLowerCase().includes('recipe') || 
+                 content.toLowerCase().includes('ingredients') || 
+                 content.toLowerCase().includes('calories') ||
+                 content.toLowerCase().includes('nutrition'))) {
+                const favoriteBtn = document.createElement('button');
+                favoriteBtn.className = 'favorite-btn';
+                favoriteBtn.innerHTML = '<i class="fas fa-heart"></i> Save to Favorites';
+                favoriteBtn.onclick = function() {
+                    saveFavoriteRecipe(content, imageUrl);
+                };
+                messageDiv.appendChild(favoriteBtn);
+            }
+            
+            chatMessages.appendChild(messageDiv);
+            
+            // Smooth scroll to bottom
+            setTimeout(() => {
+                chatMessages.scrollTo({
+                    top: chatMessages.scrollHeight,
+                    behavior: 'smooth'
+                });
+            }, 100);
+        }
+        
+        function saveFavoriteRecipe(content, imageUrl = null) {
+            // Extract recipe information from content
+            const lines = content.split('\n');
+            let title = 'Recipe';
+            let calories = 'N/A';
+            let protein = 'N/A';
+            let carbs = 'N/A';
+            let fat = 'N/A';
+            
+            // Try to extract title from content
+            for (let line of lines) {
+                if (line.includes('###') || line.includes('##')) {
+                    title = line.replace(/[#*]/g, '').trim();
+                    break;
+                }
+            }
+            
+            // Try to extract nutritional info
+            const caloriesMatch = content.match(/(\d+)\s*(cal|calories)/i);
+            if (caloriesMatch) calories = caloriesMatch[1];
+            
+            const proteinMatch = content.match(/(\d+)g?\s*protein/i);
+            if (proteinMatch) protein = proteinMatch[1];
+            
+            const carbsMatch = content.match(/(\d+)g?\s*(carb|carbohydrate)/i);
+            if (carbsMatch) carbs = carbsMatch[1];
+            
+            const fatMatch = content.match(/(\d+)g?\s*fat/i);
+            if (fatMatch) fat = fatMatch[1];
+            
+            // Send to API
+            fetch('/api/favorites', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    recipe_id: Date.now(),
+                    title: title,
+                    calories: calories,
+                    protein: protein,
+                    carbs: carbs,
+                    fat: fat,
+                    image_url: imageUrl
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('success', data.message || 'Recipe saved to favorites!');
+                } else {
+                    showNotification('error', data.error || 'Failed to save recipe');
+                }
+            })
+            .catch(error => {
+                console.error('Error saving favorite:', error);
+                showNotification('error', 'Failed to save recipe');
+            });
+        }
+        
+        function showNotification(type, message) {
+            const notification = document.getElementById('notification');
+            if (!notification) return;
+            
+            const icon = notification.querySelector('i');
+            const text = notification.querySelector('span');
+            
+            // Update content
+            text.textContent = message;
+            
+            // Update styling based on type
+            if (type === 'success') {
+                notification.className = 'notification';
+                icon.className = 'fas fa-check-circle';
+            } else {
+                notification.className = 'notification error';
+                icon.className = 'fas fa-exclamation-circle';
+            }
+            
+            // Show notification
+            notification.classList.add('show');
+            
+            // Hide after 3 seconds
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        function showTypingIndicator() {
+            const chatMessages = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message assistant';
+            typingDiv.id = 'typingIndicator';
+            
+            const indicator = document.createElement('div');
+            indicator.className = 'typing-indicator';
+            
+            const dots = document.createElement('div');
+            dots.className = 'typing-dots';
+            
+            for (let i = 0; i < 3; i++) {
+                const span = document.createElement('span');
+                dots.appendChild(span);
+            }
+            
+            const text = document.createElement('div');
+            text.className = 'typing-text';
+            text.textContent = 'Food GPT is thinking...';
+            
+            indicator.appendChild(dots);
+            indicator.appendChild(text);
+            typingDiv.appendChild(indicator);
+            
+            chatMessages.appendChild(typingDiv);
+            
+            // Smooth scroll to bottom
+            setTimeout(() => {
+                chatMessages.scrollTo({
+                    top: chatMessages.scrollHeight,
+                    behavior: 'smooth'
+                });
+            }, 100);
+        }
+        
+        function removeTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+        
+        function handleKeyPress(event) {
+            if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+        
+        // Sample questions for better UX
+        const sampleQuestions = [
+            "Can you give me a healthy breakfast recipe?",
+            "What are the health benefits of quinoa?",
+            "How do I make a low-carb dinner?",
+            "What's a good post-workout snack?",
+            "Can you suggest a vegetarian protein source?",
+            "How many calories should I eat per day?",
+            "What are some anti-inflammatory foods?",
+            "Can you help me meal prep for the week?"
+        ];
+        
+        function addSampleQuestions() {
+            const chatMessages = document.getElementById('chatMessages');
+            const samplesDiv = document.createElement('div');
+            samplesDiv.className = 'message assistant';
+            samplesDiv.innerHTML = `
+                <div class="message-content" style="max-width: 100%;">
+                    <h3 style="color: var(--accent); margin-bottom: 16px;">Try asking me about:</h3>
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px;">
+                        ${sampleQuestions.map(q => 
+                            `<button onclick="askSample('${q}')" 
+                                    style="background: var(--dark-card); 
+                                           border: 1px solid var(--border); 
+                                           color: var(--text-secondary); 
+                                           padding: 8px 12px; 
+                                           border-radius: 20px; 
+                                           cursor: pointer; 
+                                           font-size: 13px; 
+                                           transition: var(--transition);
+                                           backdrop-filter: var(--blur);"
+                                    onmouseover="this.style.borderColor='var(--accent)'; this.style.transform='translateY(-2px)'"
+                                    onmouseout="this.style.borderColor='var(--border)'; this.style.transform='translateY(0)'">
+                                ${q}
+                            </button>`
+                        ).join('')}
+                    </div>
+                </div>
+                <div class="message-time">Just now</div>
+            `;
+            chatMessages.appendChild(samplesDiv);
+        }
+        
+        function askSample(question) {
+            document.getElementById('messageInput').value = question;
+            sendMessage();
+        }
+        
+        // Image handling functions
+        function showImageOptions() {
+            const modal = document.getElementById('imageOptionModal');
+            modal.style.display = 'flex';
+        }
+        
+        function closeImageOptions() {
+            const modal = document.getElementById('imageOptionModal');
+            modal.style.display = 'none';
+        }
+        
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            // Close the modal
+            closeImageOptions();
+            
+            // Show the image in the chat
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imageData = e.target.result;
+                
+                // Add user message with image
+                const chatMessages = document.getElementById('chatMessages');
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'message user';
+                
+                const messageContent = document.createElement('div');
+                messageContent.className = 'message-content';
+                messageContent.innerHTML = `
+                    <div>What can you tell me about this food?</div>
+                    <img src="${imageData}" alt="Uploaded image" class="message-image">
+                `;
+                
+                const messageTime = document.createElement('div');
+                messageTime.className = 'message-time';
+                messageTime.textContent = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                
+                messageDiv.appendChild(messageContent);
+                messageDiv.appendChild(messageTime);
+                chatMessages.appendChild(messageDiv);
+                
+                // Scroll to bottom
+                setTimeout(() => {
+                    chatMessages.scrollTo({
+                        top: chatMessages.scrollHeight,
+                        behavior: 'smooth'
+                    });
+                }, 100);
+                
+                // Show typing indicator
+                showTypingIndicator();
+                
+                // Create a FormData object to send the image
+                const formData = new FormData();
+                formData.append('image', file);
+                
+                // Send the image to your backend for analysis
+                fetch('/api/analyze_image', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    removeTypingIndicator();
+                    if (data.response) {
+                        addMessage('assistant', data.response, true, data.image_url);
+                    } else if (data.error) {
+                        addMessage('assistant', `I apologize, but I encountered an error: ${data.error}. Please try again.`);
+                    }
+                })
+                .catch(error => {
+                    removeTypingIndicator();
+                    console.error('Error:', error);
+                    addMessage('assistant', 'I apologize, but I encountered a connection error. Please check your internet connection and try again.');
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('imageOptionModal');
+            if (event.target === modal) {
+                closeImageOptions();
+            }
+        }
+        
+        // Add sample questions after initial load
+        setTimeout(addSampleQuestions, 1000);
+    </script>
+</body>
+</html>

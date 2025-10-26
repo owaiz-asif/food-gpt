@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Dashboard - Food GPT</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            padding: 20px;
+        }
+        .debug-card {
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .debug-header {
+            background-color: #6c757d;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px 5px 0 0;
+        }
+        .debug-content {
+            padding: 15px;
+            background-color: white;
+            border-radius: 0 0 5px 5px;
+        }
+        pre {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .status-ok {
+            color: green;
+        }
+        .status-error {
+            color: red;
+        }
+        .status-warning {
+            color: orange;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="mb-4">Food GPT Debug Dashboard</h1>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card debug-card">
+                    <div class="debug-header">Database Status</div>
+                    <div class="debug-content">
+                        <button id="check-db" class="btn btn-primary mb-3">Check Database</button>
+                        <pre id="db-result">Click to check database</pre>
+                    </div>
+                </div>
+                
+                <div class="card debug-card">
+                    <div class="debug-header">Template Files</div>
+                    <div class="debug-content">
+                        <button id="check-templates" class="btn btn-primary mb-3">Check Templates</button>
+                        <pre id="templates-result">Click to check templates</pre>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card debug-card">
+                    <div class="debug-header">Static Files</div>
+                    <div class="debug-content">
+                        <button id="check-static" class="btn btn-primary mb-3">Check Static Files</button>
+                        <pre id="static-result">Click to check static files</pre>
+                    </div>
+                </div>
+                
+                <div class="card debug-card">
+                    <div class="debug-header">API Keys</div>
+                    <div class="debug-content">
+                        <button id="check-apis" class="btn btn-primary mb-3">Check API Keys</button>
+                        <pre id="apis-result">Click to check API keys</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card debug-card">
+            <div class="debug-header">Comprehensive Debug</div>
+            <div class="debug-content">
+                <button id="check-all" class="btn btn-success mb-3">Run All Checks</button>
+                <pre id="all-result">Click to run comprehensive debug</pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('check-db').addEventListener('click', async () => {
+            try {
+                const response = await fetch('/debug/all');
+                const data = await response.json();
+                document.getElementById('db-result').textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                document.getElementById('db-result').textContent = 'Error: ' + error.message;
+            }
+        });
+        
+        document.getElementById('check-templates').addEventListener('click', async () => {
+            try {
+                const response = await fetch('/debug/templates');
+                const data = await response.json();
+                document.getElementById('templates-result').textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                document.getElementById('templates-result').textContent = 'Error: ' + error.message;
+            }
+        });
+        
+        document.getElementById('check-static').addEventListener('click', async () => {
+            try {
+                const response = await fetch('/debug/static');
+                const data = await response.json();
+                document.getElementById('static-result').textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                document.getElementById('static-result').textContent = 'Error: ' + error.message;
+            }
+        });
+        
+        document.getElementById('check-apis').addEventListener('click', async () => {
+            try {
+                const response = await fetch('/debug/all');
+                const data = await response.json();
+                document.getElementById('apis-result').textContent = JSON.stringify(data.api_keys, null, 2);
+            } catch (error) {
+                document.getElementById('apis-result').textContent = 'Error: ' + error.message;
+            }
+        });
+        
+        document.getElementById('check-all').addEventListener('click', async () => {
+            try {
+                const response = await fetch('/debug/all');
+                const data = await response.json();
+                document.getElementById('all-result').textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                document.getElementById('all-result').textContent = 'Error: ' + error.message;
+            }
+        });
+    </script>
+</body>
+</html>

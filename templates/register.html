@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food-GPT - Create Account</title>
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e40af 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .wrapper {
+            position: relative;
+            width: 400px;
+            height: 700px;
+            background: rgba(30, 27, 75, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+
+        .form-box {
+            width: 100%;
+            height: 100%;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .form-box .title {
+            color: #a5b4fc;
+            font-size: 28px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 32px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .input-box {
+            position: relative;
+            width: 100%;
+            height: 50px;
+            margin: 20px 0;
+        }
+
+        .input-box input {
+            width: 100%;
+            height: 100%;
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 8px;
+            font-size: 16px;
+            color: #e2e8f0;
+            padding: 0 45px 0 20px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .input-box input:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+            background: rgba(30, 41, 59, 0.95);
+        }
+
+        .input-box input:focus~label,
+        .input-box input:valid~label {
+            top: -5px;
+            font-size: 12px;
+            color: #6366f1;
+            background: rgba(30, 27, 75, 0.95);
+            padding: 0 5px;
+        }
+
+        .input-box label {
+            position: absolute;
+            top: 50%;
+            left: 20px;
+            transform: translateY(-50%);
+            font-size: 16px;
+            color: #64748b;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+
+        .input-box i {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 20px;
+            color: #64748b;
+        }
+
+        .btn {
+            width: 100%;
+            height: 45px;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            color: white;
+            font-weight: 600;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, #5855eb 0%, #7c3aed 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .logreg-link {
+            font-size: 14px;
+            color: #94a3b8;
+            text-align: center;
+            margin: 25px 0 10px;
+        }
+
+        .logreg-link p a {
+            color: #a5b4fc;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .logreg-link p a:hover {
+            color: #c7d2fe;
+            text-decoration: underline;
+        }
+
+        /* Animation styles */
+        .animation {
+            opacity: 0;
+            animation: slideInUp 0.6s ease forwards;
+            animation-delay: calc(0.1s * var(--i));
+        }
+
+        @keyframes slideInUp {
+            0% {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Error and success messages */
+        .error-message {
+            color: #ef4444;
+            font-size: 12px;
+            margin-top: 5px;
+            padding-left: 4px;
+            display: none;
+        }
+
+        .success-message {
+            color: #10b981;
+            font-size: 14px;
+            text-align: center;
+            margin-top: 15px;
+            display: none;
+        }
+
+        /* Loading state */
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            position: relative;
+        }
+
+        .loading::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            margin: auto;
+            border: 2px solid transparent;
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            animation: spin 1s ease infinite;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* File input styling */
+        .file-input-container {
+            position: relative;
+            width: 100%;
+            height: 50px;
+            margin: 20px 0;
+        }
+
+        .file-input-label {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .file-input-label:hover {
+            border-color: #6366f1;
+            background: rgba(30, 41, 59, 0.95);
+        }
+
+        .file-input-label span {
+            color: #e2e8f0;
+            font-size: 16px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .file-input-label i {
+            position: absolute;
+            right: 20px;
+            font-size: 20px;
+            color: #64748b;
+        }
+
+        #photo {
+            display: none;
+        }
+
+        /* Alert messages */
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            animation: slideInUp 0.6s ease forwards;
+        }
+
+        .alert.error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+        }
+
+        .alert.success {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #86efac;
+        }
+
+        /* Responsive design */
+        @media (max-width: 480px) {
+            .wrapper {
+                width: 350px;
+                height: 650px;
+            }
+            
+            .form-box {
+                padding: 30px;
+            }
+            
+            .form-box .title {
+                font-size: 24px;
+                margin-bottom: 24px;
+            }
+
+            .input-box {
+                margin: 15px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <div class="form-box register">
+            <h2 class="title animation" style="--i: 0">Sign Up</h2>
+            
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert {{ category }} animation" style="--i: 0">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            <form id="register-form" action="/register" method="POST" enctype="multipart/form-data">
+                <div class="input-box animation" style="--i: 1">
+                    <input type="text" id="username" name="username" required>
+                    <label>Username</label>
+                    <i class='bx bxs-user'></i>
+                    <div class="error-message" id="username-error"></div>
+                </div>
+                <div class="input-box animation" style="--i: 2">
+                    <input type="email" id="email" name="email" required>
+                    <label>Email</label>
+                    <i class='bx bxs-envelope'></i>
+                    <div class="error-message" id="email-error"></div>
+                </div>
+                <div class="input-box animation" style="--i: 3">
+                    <input type="password" id="password" name="password" required>
+                    <label>Password</label>
+                    <i class='bx bxs-lock-alt'></i>
+                    <div class="error-message" id="password-error"></div>
+                </div>
+                <div class="input-box animation" style="--i: 4">
+                    <input type="number" id="age" name="age" min="13" max="120" required>
+                    <label>Age</label>
+                    <i class='bx bxs-calendar'></i>
+                    <div class="error-message" id="age-error"></div>
+                </div>
+                <div class="input-box animation" style="--i: 5">
+                    <input type="number" id="weight" name="weight" min="20" max="500" step="0.1" required>
+                    <label>Weight (kg)</label>
+                    <i class='bx bxs-doughnut-chart'></i>
+                    <div class="error-message" id="weight-error"></div>
+                </div>
+                <div class="input-box animation" style="--i: 6">
+                    <input type="number" id="height" name="height" min="100" max="250" step="0.1" required>
+                    <label>Height (cm)</label>
+                    <i class='bx bxs-ruler'></i>
+                    <div class="error-message" id="height-error"></div>
+                </div>
+                <div class="input-box animation" style="--i: 7">
+                    <input type="text" id="location" name="location" placeholder="e.g., Mumbai, India">
+                    <label>Location</label>
+                    <i class='bx bxs-map'></i>
+                    <div class="error-message" id="location-error"></div>
+                </div>
+                <div class="file-input-container animation" style="--i: 8">
+                    <label for="photo" class="file-input-label">
+                        <span id="file-name">Choose Profile Photo (Optional)</span>
+                        <i class='bx bxs-camera'></i>
+                    </label>
+                    <input type="file" id="photo" name="photo" accept="image/*">
+                </div>
+                <button type="submit" class="btn animation" style="--i: 9" id="submit-btn">
+                    Sign Up
+                </button>
+                <div class="success-message" id="success-message">
+                    Account created successfully!
+                </div>
+                <div class="logreg-link animation" style="--i: 10">
+                    <p>Already have an account? <a href="/login">Sign In</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // File input handling
+        const fileInput = document.getElementById('photo');
+        const fileName = document.getElementById('file-name');
+        
+        fileInput.addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                fileName.textContent = this.files[0].name;
+            } else {
+                fileName.textContent = 'Choose Profile Photo (Optional)';
+            }
+        });
+
+        // Form validation and submission
+        document.getElementById('register-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Clear previous error messages
+            clearErrors();
+            
+            // Get form data
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData);
+            
+            // Validate form
+            if (!validateForm(data)) {
+                return;
+            }
+            
+            // Show loading state
+            showLoading();
+            
+            // Submit form
+            submitForm(formData);
+        });
+
+        function validateForm(data) {
+            let isValid = true;
+            
+            // Username validation
+            if (data.username.length < 3) {
+                showError('username-error', 'Username must be at least 3 characters long');
+                isValid = false;
+            }
+            
+            // Email validation
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(data.email)) {
+                showError('email-error', 'Please enter a valid email address');
+                isValid = false;
+            }
+            
+            // Password validation
+            if (data.password.length < 6) {
+                showError('password-error', 'Password must be at least 6 characters long');
+                isValid = false;
+            }
+            
+            // Age validation
+            const age = parseInt(data.age);
+            if (age < 13 || age > 120) {
+                showError('age-error', 'Age must be between 13 and 120');
+                isValid = false;
+            }
+            
+            // Weight validation
+            const weight = parseFloat(data.weight);
+            if (weight < 20 || weight > 500) {
+                showError('weight-error', 'Weight must be between 20 and 500 kg');
+                isValid = false;
+            }
+            
+            // Height validation
+            const height = parseFloat(data.height);
+            if (height < 100 || height > 250) {
+                showError('height-error', 'Height must be between 100 and 250 cm');
+                isValid = false;
+            }
+            
+            return isValid;
+        }
+
+        function showError(elementId, message) {
+            const errorElement = document.getElementById(elementId);
+            errorElement.textContent = message;
+            errorElement.style.display = 'block';
+        }
+
+        function clearErrors() {
+            const errorElements = document.querySelectorAll('.error-message');
+            errorElements.forEach(element => {
+                element.style.display = 'none';
+                element.textContent = '';
+            });
+            
+            const successElement = document.getElementById('success-message');
+            successElement.style.display = 'none';
+        }
+
+        function showLoading() {
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Creating Account...';
+            submitBtn.classList.add('loading');
+        }
+
+        function hideLoading() {
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Sign Up';
+            submitBtn.classList.remove('loading');
+        }
+
+        function submitForm(formData) {
+            fetch('/register', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (response.redirected) {
+                    window.location.href = response.url;
+                    return Promise.resolve();
+                }
+                return response.json();
+            })
+            .then(data => {
+                hideLoading();
+                
+                if (data && data.success) {
+                    // Show success message
+                    const successElement = document.getElementById('success-message');
+                    successElement.style.display = 'block';
+                    
+                    // Redirect after success
+                    setTimeout(() => {
+                        window.location.href = '/login';
+                    }, 2000);
+                } else if (data && data.errors) {
+                    // Handle server-side validation errors
+                    Object.keys(data.errors).forEach(field => {
+                        showError(field + '-error', data.errors[field]);
+                    });
+                } else {
+                    alert('Registration failed. Please try again.');
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                console.error('Error:', error);
+                alert('An error occurred. Please try again.');
+            });
+        }
+
+        // Real-time validation feedback
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('blur', function() {
+                const errorElement = document.getElementById(this.id + '-error');
+                if (errorElement) {
+                    errorElement.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
